@@ -43,10 +43,10 @@ RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 RUN npm install
 RUN npm run build
 
-# ------------------------------------------------------
-# 5. Laravel setup
-# ------------------------------------------------------
-RUN php artisan key:generate
+# # ------------------------------------------------------
+# # 5. Laravel setup
+# # ------------------------------------------------------
+# RUN php artisan key:generate
 
 RUN chmod -R 777 storage bootstrap/cache
 
