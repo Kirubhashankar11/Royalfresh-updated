@@ -1,7 +1,9 @@
-# Use official PHP image with extensions we need
+# ------------------------------------------------------
+# 1. Base PHP image with required extensions
+# ------------------------------------------------------
 FROM php:8.2-fpm
 
-# Install system dependencies
+# System dependencies
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -13,32 +15,44 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libpq-dev
 
-# Install PHP extensions
+# PHP extensions
 RUN docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd zip
 
-# Install Composer
+# ------------------------------------------------------
+# 2. Install Composer
+# ------------------------------------------------------
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Set working directory
+# ------------------------------------------------------
+# 3. Install Node.js (latest LTS)
+# ------------------------------------------------------
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs
+
+# ------------------------------------------------------
+# 4. Setup Laravel project
+# ------------------------------------------------------
 WORKDIR /var/www
 
-# Copy project files
 COPY . .
 
-# Install dependencies
-RUN composer install --optimize-autoloader --no-dev
+# Install PHP dependencies
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 
-# Build Laravel frontend
-RUN npm install && npm run build
+# Install frontend dependencies
+RUN npm install
+RUN npm run build
 
-# Generate Laravel key
+# ------------------------------------------------------
+# 5. Laravel setup
+# ------------------------------------------------------
 RUN php artisan key:generate
 
-# Give permissions
 RUN chmod -R 777 storage bootstrap/cache
 
-# Expose port
+# ------------------------------------------------------
+# 6. Expose port & start server
+# ------------------------------------------------------
 EXPOSE 10000
 
-# Start the Laravel server
 CMD php artisan serve --host=0.0.0.0 --port=10000
