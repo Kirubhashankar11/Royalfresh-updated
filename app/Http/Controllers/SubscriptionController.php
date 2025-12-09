@@ -1,6 +1,5 @@
 <?php
 
-// app/Http/Controllers/SubscriptionController.php
 namespace App\Http\Controllers;
 
 use App\Models\Subscription;
@@ -9,12 +8,18 @@ use Illuminate\Support\Facades\DB;
 
 class SubscriptionController extends Controller
 {
+    // ===========================
+    // LIST PAGE
+    // ===========================
     public function index()
     {
         $subscriptions = Subscription::all();
         return view('subscriptions.index', compact('subscriptions'));
     }
 
+    // ===========================
+    // CREATE PAGE
+    // ===========================
     public function create()
     {
         $milkVarieties = ['cow', 'buffalo', 'goat', 'camel'];
@@ -22,10 +27,13 @@ class SubscriptionController extends Controller
         return view('subscriptions.create', compact('milkVarieties', 'cities'));
     }
 
+    // ===========================
+    // STORE
+    // ===========================
     public function store(Request $request)
     {
-        $item = Subscription::create([
-            'subscription' => $request->subscription,
+        Subscription::create([
+            'subscription' => $request->subscription,   // milk / yogurt
             'city' => $request->city,
             'milk_variety' => $request->milk_variety,
             'unit_1l_price' => $request->unit_1l_price,
@@ -37,18 +45,25 @@ class SubscriptionController extends Controller
         return redirect('/subscriptions-list')->with('success', 'Subscription added successfully.');
     }
 
+    // ===========================
+    // EDIT
+    // ===========================
     public function edit($id)
     {
         $subscription = Subscription::findOrFail($id);
         $milkVarieties = ['cow', 'buffalo', 'goat', 'camel'];
         $cities = ['Dubai', 'Sharjah', 'Ajman', 'Abu Dhabi', 'Al Ain', 'Fujairah', 'Ras Al Khaimah', 'Umm Al Quwain'];
+
         return view('subscriptions.edit', compact('subscription', 'milkVarieties', 'cities'));
     }
 
+    // ===========================
+    // UPDATE
+    // ===========================
     public function update(Request $request, $id)
     {
-        // dd($request->all());
         $item = Subscription::findOrFail($id);
+
         $item->update([
             'subscription' => $request->subscription,
             'city' => $request->city,
@@ -62,6 +77,9 @@ class SubscriptionController extends Controller
         return redirect('/subscriptions-list')->with('success', 'Subscription updated successfully.');
     }
 
+    // ===========================
+    // DELETE
+    // ===========================
     public function destroy($id)
     {
         $subscription = Subscription::findOrFail($id);
@@ -69,13 +87,24 @@ class SubscriptionController extends Controller
         return redirect('/subscriptions-list')->with('success', 'Subscription deleted successfully.');
     }
 
+
+    // ==========================================================
+    // MILK PRICE API  (used in milk-subscription page)
+    // ==========================================================
     public function getPrice(Request $request)
     {
         $city = $request->query('city');
         $milkType = $request->query('milk_type');
         $unit = $request->query('unit');
 
-        // Find matching subscription record
+        if (!$city || !$milkType || !$unit) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid request',
+            ]);
+        }
+
+        // Fetch subscription where type = milk
         $priceRecord = Subscription::where('subscription', 'milk')
             ->where('city', $city)
             ->where('milk_variety', $milkType)
@@ -88,77 +117,89 @@ class SubscriptionController extends Controller
             ]);
         }
 
-        // Determine which price column to use
-        $price = null;
-        if ($unit === '1L') {
-            $price = $priceRecord->unit_1l_price;
-        } elseif ($unit === '1.5L') {
-            $price = $priceRecord->unit_1_5l_price;
-        }
+        // Return unit price
+        $price = match ($unit) {
+            '1L'   => $priceRecord->unit_1l_price,
+            '1.5L' => $priceRecord->unit_1_5l_price,
+            default => null
+        };
 
-        if ($price) {
-            return response()->json([
-                'success' => true,
-                'price' => $price,
-            ]);
-        } else {
+        if (!$price) {
             return response()->json([
                 'success' => false,
-                'message' => 'Price not found for the selected unit.',
+                'message' => 'Price not available for selected unit.',
             ]);
         }
+
+        return response()->json([
+            'success' => true,
+            'price' => $price,
+        ]);
     }
+
+
+    // ==========================================================
+    // YOGURT PRICE API  (used in yogurt-subscription page)
+    // ==========================================================
     public function getYogurtPrice(Request $request)
     {
-        // dd($request->all());
         $city = $request->query('city');
-        $yogurtType = $request->query('yogurt_type');
+        $yogurtType = $request->query('yogurt_type');  // (camel / goat / cow etc.)
         $unit = $request->query('unit');
 
-        // Find matching subscription record
+        if (!$city || !$yogurtType || !$unit) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid request',
+            ]);
+        }
+
         $priceRecord = Subscription::where('subscription', 'yogurt')
             ->where('city', $city)
             ->where('milk_variety', $yogurtType)
             ->first();
-        // dd($priceRecord);
 
         if (!$priceRecord) {
             return response()->json([
                 'success' => false,
-                'message' => 'No record found for this city and milk type.',
+                'message' => 'No record found.',
             ]);
         }
 
-        // Determine which price column to use
-        $price = null;
-        if ($unit === '1KG') {
-            $price = $priceRecord->unit_1kg_price;
-        } elseif ($unit === '500g') {
-            $price = $priceRecord->unit_500g_price;
-        }
+        $price = match ($unit) {
+            '1KG' => $priceRecord->unit_1kg_price,
+            '500g' => $priceRecord->unit_500g_price,
+            default => null
+        };
 
-        if ($price) {
-            return response()->json([
-                'success' => true,
-                'price' => $price,
-            ]);
-        } else {
+        if (!$price) {
             return response()->json([
                 'success' => false,
-                'message' => 'Price not found for the selected unit.',
+                'message' => 'Price not found for selected unit.',
             ]);
         }
+
+        return response()->json([
+            'success' => true,
+            'price' => $price,
+        ]);
     }
 
+
+    // ==========================================================
+    // DELIVERY TIME SLOTS API
+    // ==========================================================
     public function getCityTimeSlots($city)
     {
+        if (!$city) {
+            return response()->json([]);
+        }
+
         $timeSlots = DB::table('delivery_times')
             ->where('city', $city)
             ->select('id', 'time', 'charge')
             ->get();
-        // Example columns: time_label = 'Morning', time_range = '05:30–10:00'
-// dd($timeSlots);
+
         return response()->json($timeSlots);
     }
-
 }

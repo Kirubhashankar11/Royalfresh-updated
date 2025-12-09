@@ -4,12 +4,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Royal Fresh – Milk Subscription</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+
   <style>
     :root {
       --primary-brown: #62451c;
@@ -122,7 +127,6 @@
       width: 100%;
     }
 
-    /* Dropdown Styles - Refined for No Layout Shift */
     .dropdown {
       position: relative;
       display: inline-flex;
@@ -237,7 +241,7 @@
       font-size: 1.1rem;
     }
 
-    /* Mobile Menu Styles */
+    /* Mobile Menu */
     .mobile-menu-btn {
       display: none;
       background: none;
@@ -404,11 +408,6 @@
       font-size: 1rem;
     }
 
-    /* Step 1: City Selection */
-    .city-select {
-      position: relative;
-    }
-
     .city-select select {
       width: 100%;
       padding: 1rem 1.5rem;
@@ -426,7 +425,6 @@
       box-shadow: 0 0 0 3px rgba(200, 169, 126, 0.2);
     }
 
-    /* Step 2: Milk Selection */
     .milk-options {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -465,13 +463,6 @@
       filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
     }
 
-    .milk-option label {
-      font-weight: 600;
-      color: var(--dark-brown);
-      margin-bottom: 0.5rem;
-      font-size: 1rem;
-    }
-
     .milk-option input[type="radio"] {
       display: none;
     }
@@ -482,7 +473,6 @@
       line-height: 1.4;
     }
 
-    /* Step 3: Unit Size Selection */
     .unit-options {
       display: flex;
       justify-content: center;
@@ -537,107 +527,6 @@
       font-size: 0.85rem;
       color: #666;
       line-height: 1.4;
-    }
-
-    /* Step 4: Delivery Schedule */
-    .schedule-section {
-      margin-bottom: 1.5rem;
-    }
-
-    .schedule-title {
-      font-weight: 600;
-      color: var(--dark-brown);
-      margin-bottom: 0.8rem;
-    }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.5rem;
-    }
-
-    .day-checkbox {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.75rem;
-      cursor: pointer;
-      border-radius: 8px;
-      transition: all 0.3s;
-      border: 1px solid transparent;
-      flex-direction: column;
-    }
-
-    .day-checkbox:hover {
-      background: var(--light-brown);
-      border-color: var(--gold);
-    }
-
-    .day-checkbox input[type="checkbox"] {
-      margin: 0;
-      flex-shrink: 0;
-    }
-
-    .day-name {
-      font-weight: 500;
-      color: var(--dark-brown);
-      flex: 1;
-    }
-
-    .per-day-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.25rem;
-    }
-
-    .per-day-select {
-      flex: 0 0 auto;
-      min-width: 60px;
-      padding: 0.3rem 0.5rem;
-      border: 1px solid var(--light-brown);
-      border-radius: 5px;
-      font-size: 0.9rem;
-      background: white;
-      display: none;
-    }
-
-    .per-day-select:focus {
-      border-color: var(--gold);
-      outline: none;
-    }
-
-    .bottles-text {
-      color: #666;
-      font-size: 0.85rem;
-      white-space: nowrap;
-      display: none;
-    }
-
-    .time-options-per-day {
-      display: none;
-      margin-top: 0.5rem;
-      padding: 0.5rem;
-      background: var(--cream);
-      border-radius: 5px;
-      border: 1px solid var(--light-brown);
-    }
-
-    .time-options-per-day label {
-      display: block;
-      margin-bottom: 0.25rem;
-      font-size: 0.85rem;
-    }
-
-    .delivery-error {
-      color: #dc2626;
-      font-size: 0.85rem;
-      margin-top: 0.5rem;
-      display: none;
-    }
-
-    .time-radio input[type="radio"] {
-      margin-right: 0.25rem;
     }
 
     .quantity-section {
@@ -722,35 +611,6 @@
       font-size: 0.95rem;
     }
 
-    .selected-item {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding: 1rem;
-      background: var(--cream);
-      border-radius: 10px;
-      margin-bottom: 1rem;
-      border: 1px solid var(--light-brown);
-    }
-
-    .selected-item img {
-      width: 50px;
-      height: 50px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-
-    .selected-details h4 {
-      font-weight: 600;
-      color: var(--dark-brown);
-      margin-bottom: 0.25rem;
-    }
-
-    .selected-details p {
-      color: #666;
-      font-size: 0.9rem;
-    }
-
     .subscription-details {
       margin-bottom: 1.5rem;
       padding: 1rem;
@@ -815,16 +675,6 @@
       margin-bottom: 1rem;
     }
 
-    .flex-note {
-      background: var(--light-brown);
-      border-radius: 10px;
-      padding: 1rem;
-      text-align: center;
-      color: #666;
-      font-size: 0.9rem;
-      margin-top: 1rem;
-    }
-
     .add-to-cart-btn {
       background: var(--primary-brown);
       color: white;
@@ -879,10 +729,6 @@
         align-items: center;
       }
 
-      .days-grid {
-        grid-template-columns: 1fr;
-      }
-
       .header-container {
         flex-direction: row;
         justify-content: space-between;
@@ -904,15 +750,6 @@
       .mobile-menu-btn {
         display: block;
       }
-
-      .day-checkbox {
-        gap: 0.5rem;
-        padding: 0.5rem;
-      }
-
-      .per-day-row {
-        flex-wrap: wrap;
-      }
     }
 
     @media (max-width: 480px) {
@@ -927,22 +764,8 @@
       .unit-options {
         gap: 1rem;
       }
-
-      .day-checkbox {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-      }
-
-      .per-day-select {
-        min-width: 50px;
-      }
-
-      .time-options-per-day {
-        margin-left: 1.25rem;
-      }
     }
 
-    /* Time Section Styles */
     .time-radio:hover {
       background: var(--light-brown);
       border-color: var(--gold);
@@ -951,6 +774,36 @@
     .time-radio input[type="radio"]:checked+span {
       color: var(--primary-brown);
       font-weight: 600;
+    }
+
+    .calendar {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar div {
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .calendar div.disabled {
+      background: #f5f5f5;
+      color: #bbb;
+      cursor: not-allowed;
+    }
+
+    .calendar div.selected {
+      background: #188754;
+      color: #fff;
+      border-color: #188754;
     }
   </style>
 </head>
@@ -961,7 +814,6 @@
     <div class="header-container">
       <div class="logo">
         <img src="{{ asset('Assets/logo.png') }}" alt="Royal Fresh Logo" />
-        <!-- <span class="logo-text">Royal Fresh</span> -->
       </div>
       <div class="search-container">
         <i class="fas fa-search search-icon"></i>
@@ -982,6 +834,7 @@
         <a href="#bags">Premium Bags</a>
         <a href="#contact">Contact</a>
       </nav>
+
       <a href="/cart" class="cart-icon-container" aria-label="Open cart">
         <div class="cart-icon-bg">
           <i class="fas fa-shopping-cart"></i>
@@ -1006,7 +859,6 @@
       </button>
     </div>
     <ul class="side-nav-links">
-
       <li><a href="/home">Home</a></li>
       <li><a href="/all-products">Products</a></li>
       <li class="dropdown-mobile">
@@ -1022,9 +874,11 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
+
   <!-- === Subscription Content === -->
   <div class="subscription-container">
     <div class="steps-section">
+
       <!-- Step 1: City -->
       <div class="step">
         <div class="step-header">
@@ -1054,6 +908,7 @@
           <h3 class="step-title">Select Your Preferred Milk Variety</h3>
         </div>
         <p class="step-subtitle">Each variety offers unique benefits and exquisite taste.</p>
+
         <div class="milk-options">
           <label class="milk-option selected">
             <input type="radio" name="milkType" value="cow" checked>
@@ -1061,18 +916,21 @@
             <div>Cow Milk</div>
             <div class="milk-desc">Rich & Creamy<br>Classic</div>
           </label>
+
           <label class="milk-option">
             <input type="radio" name="milkType" value="buffalo">
             <img src="{{asset('Assets/filteration_images/buffalo_filteration.png')}}" alt="Buffalo Milk">
             <div>Buffalo Milk</div>
             <div class="milk-desc">Extra Nutritious &<br>Thick</div>
           </label>
+
           <label class="milk-option">
             <input type="radio" name="milkType" value="goat">
             <img src="{{asset('Assets/filteration_images/goat_filteration.png')}}" alt="Goat Milk">
             <div>Goat Milk</div>
             <div class="milk-desc">Easily Digestible<br>Mild</div>
           </label>
+
           <label class="milk-option">
             <input type="radio" name="milkType" value="camel">
             <img src="{{asset('Assets/filteration_images/camel_filteration.png')}}" alt="Camel Milk">
@@ -1088,7 +946,9 @@
           <div class="step-number">3</div>
           <h3 class="step-title">Select Your Unit Size</h3>
         </div>
+
         <p class="step-subtitle">Choose the bottle size that fits your needs.</p>
+
         <div class="unit-options">
           <label class="unit-option">
             <input type="radio" name="unitSize" value="1L">
@@ -1096,6 +956,7 @@
             <div class="unit-label">1L / Bottle</div>
             <div class="unit-size-type">Small Size</div>
           </label>
+
           <label class="unit-option selected">
             <input type="radio" name="unitSize" value="1.5L" checked>
             <i class="fas fa-bottle-water unit-icon"></i>
@@ -1105,176 +966,85 @@
         </div>
       </div>
 
-      <!-- Step 4: Delivery Schedule -->
-      <div class="step" id="deliveryStep" style="display: none;">
+
+      <!-- STEP 5: DELIVERY DATES CALENDAR -->
+      <div class="step" id="step5" style="margin-top:20px; display:none;">
         <div class="step-header">
           <div class="step-number">4</div>
-          <h3 class="step-title">Select Delivery Schedule</h3>
+          <h3 class="step-title">Select Delivery Dates</h3>
         </div>
-        <p class="step-subtitle">Choose your delivery days and time slots for each day.</p>
-        <div class="quantity-section" id="quantitySection">
+
+        <!-- Quantity (bottles per month) -->
+        <div class="quantity-section">
           <label>How many bottles per month?</label>
           <div class="quantity-counter">
-            <button type="button" class="qty-btn" id="decrementBtn" disabled>-</button>
+            <button type="button" class="qty-btn" id="decrementBtn">-</button>
             <span id="qtyDisplay">4</span>
             <button type="button" class="qty-btn" id="incrementBtn">+</button>
           </div>
         </div>
-        <div class="schedule-section" id="scheduleInner" style="display: none;">
-          <div class="schedule-title">Delivery Days:</div>
-          <div class="days-grid">
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Monday">
-                <span class="day-name">Monday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
 
-              <!-- Keep empty, will be filled dynamically -->
-              <div class="time-options-per-day"></div>
-            </label>
+        <p class="step-subtitle">
+          Based on your selected delivery weekday, we will auto-select the next
+          <strong>4 weeks</strong>. You can also manually add or remove dates in the calendar.
+        </p>
 
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Tuesday">
-                <span class="day-name">Tuesday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
-              <div class="time-options-per-day">
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Tuesday" value="AM" checked>
-                  <span>Morning (05:30–10:00)</span>
-                </label>
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Tuesday" value="PM">
-                  <span>Evening (14:00–23:00)</span>
-                </label>
-              </div>
-            </label>
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Wednesday">
-                <span class="day-name">Wednesday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
-              <div class="time-options-per-day">
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Wednesday" value="AM" checked>
-                  <span>Morning (05:30–10:00)</span>
-                </label>
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Wednesday" value="PM">
-                  <span>Evening (14:00–23:00)</span>
-                </label>
-              </div>
-            </label>
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Thursday">
-                <span class="day-name">Thursday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
-              <div class="time-options-per-day">
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Thursday" value="AM" checked>
-                  <span>Morning (05:30–10:00)</span>
-                </label>
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Thursday" value="PM">
-                  <span>Evening (14:00–23:00)</span>
-                </label>
-              </div>
-            </label>
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Friday">
-                <span class="day-name">Friday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
-              <div class="time-options-per-day">
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Friday" value="AM" checked>
-                  <span>Morning (05:30–10:00)</span>
-                </label>
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Friday" value="PM">
-                  <span>Evening (14:00–23:00)</span>
-                </label>
-              </div>
-            </label>
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Saturday" checked>
-                <span class="day-name">Saturday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
-              <div class="time-options-per-day">
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Saturday" value="AM" checked>
-                  <span>Morning (05:30–10:00)</span>
-                </label>
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Saturday" value="PM">
-                  <span>Evening (14:00–23:00)</span>
-                </label>
-              </div>
-            </label>
-            <label class="day-checkbox">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
-                <input type="checkbox" value="Sunday">
-                <span class="day-name">Sunday</span>
-              </div>
-              <div class="per-day-row">
-                <select class="per-day-select"></select>
-                <span class="bottles-text"> bottles</span>
-              </div>
-              <div class="time-options-per-day">
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Sunday" value="AM" checked>
-                  <span>Morning (05:30–10:00)</span>
-                </label>
-                <label class="time-radio" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="time-Sunday" value="PM">
-                  <span>Evening (14:00–23:00)</span>
-                </label>
-              </div>
-            </label>
+        <!-- WEEKDAY SELECTION -->
+        <div style="margin-bottom: 15px;">
+          <label style="font-weight:600;color:#62451c;">Choose Delivery Weekday:</label>
+          <div id="weekdayButtons" style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+            <label><input type="radio" name="calendarWeekday" value="1"> Monday</label>
+            <label><input type="radio" name="calendarWeekday" value="2"> Tuesday</label>
+            <label><input type="radio" name="calendarWeekday" value="3"> Wednesday</label>
+            <label><input type="radio" name="calendarWeekday" value="4"> Thursday</label>
+            <label><input type="radio" name="calendarWeekday" value="5"> Friday</label>
+            <label><input type="radio" name="calendarWeekday" value="6"> Saturday</label>
+            <label><input type="radio" name="calendarWeekday" value="0"> Sunday</label>
           </div>
-          <div id="scheduleError" class="delivery-error"></div>
         </div>
-      </div>
-    </div>
 
-    <!-- Order Summary -->
+        <!-- CALENDAR -->
+        <div id="calendar" style="
+          background:white; 
+          padding:15px; 
+          border-radius:12px; 
+          border:1px solid #e8e1d5;">
+        </div>
+
+        <!-- CITY TIME SLOTS -->
+        <div id="timeSlotsContainer" style="margin-top:15px; display:none;">
+          <label style="font-weight:600;color:#62451c;">Choose Delivery Time Slot:</label>
+          <div id="timeSlotsInner" style="margin-top:8px;"></div>
+        </div>
+
+        <input type="hidden" id="selectedDatesInput">
+      </div>
+
+    </div> <!-- END steps-section -->
+
+    <!-- ORDER SUMMARY -->
     <div class="order-summary">
       <h3 class="summary-title">Your Order</h3>
       <p class="summary-subtitle">Subscription Confirmation<br>Review your choices and finalize your delivery.</p>
+
       <div id="cityWarning" class="warning" style="display: block;">
         <i class="fas fa-exclamation-triangle"></i> Please select your delivery city.
       </div>
+
       <div id="subscriptionDetails" class="subscription-details" style="display: none;">
         <h4 id="subTitle">Custom Cow Milk Subscription</h4>
-        <p id="bottleSize">Bottle Size: <span id="bottleSizeSpan">1.5L</span></p>
-        <p id="planDetails"><i class="fas fa-check"></i> <span id="monthlyBottles"></span></p>
-        <p>Subscription Duration:
+
+        <p id="bottleSize">Bottle Size:
+          <span id="bottleSizeSpan">1.5L</span>
+        </p>
+
+        <p id="planDetails">
+          <i class="fas fa-check"></i>
+          <span id="monthlyBottles"></span>
+        </p>
+
+        <p>
+          Subscription Duration:
           <select id="monthsSelect">
             <option value="3" selected>1 Months</option>
             <option value="6">3 Months</option>
@@ -1283,578 +1053,436 @@
           </select>
         </p>
       </div>
-      <div id="priceBox" class="price-box" style="display: none;">Your Subscription Amount: AED 0</div>
 
-      <button class="add-to-cart-btn" id="addToCartBtn" onclick="addToCart(${p.id})">
+      <div id="priceBox" class="price-box" style="display: none;">
+        Your Subscription Amount: AED 0
+      </div>
+
+      <!-- Add to Cart -->
+      <button class="add-to-cart-btn" id="addToCartBtn">
         <i class="fas fa-shopping-cart"></i> Add to Cart
       </button>
     </div>
-  </div>
+  </div> <!-- END subscription-container -->
 
-  <!-- (Use your existing HTML markup above — keep it as is) -->
-  <!-- Below is the improved JavaScript to replace your current <script> section -->
+
+  <!-- JS -->
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      // Elements (your existing IDs/classes)
-      const citySelect = document.getElementById('citySelect');
-      const milkOptions = document.querySelectorAll('.milk-option');
-      const unitOptions = document.querySelectorAll('.unit-option');
-      const monthsSelect = document.getElementById('monthsSelect');
-      const qtyDisplay = document.getElementById('qtyDisplay');
-      const decrementBtn = document.getElementById('decrementBtn');
-      const incrementBtn = document.getElementById('incrementBtn');
-      const dayCheckboxes = document.querySelectorAll('.day-checkbox input[type="checkbox"]');
-      const scheduleError = document.getElementById('scheduleError');
-      const addToCartBtn = document.getElementById('addToCartBtn');
-      const subscriptionDetails = document.getElementById('subscriptionDetails');
-      const cityWarning = document.getElementById('cityWarning');
-      const priceBox = document.getElementById('priceBox');
-      const deliveryStep = document.getElementById('deliveryStep');
+ <!-- MAIN SUBSCRIPTION LOGIC (price, summary, add-to-cart, time slots) -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const citySelect = document.getElementById('citySelect');
+    const milkOptions = document.querySelectorAll('.milk-option');
+    const unitOptions = document.querySelectorAll('.unit-option');
+    const monthsSelect = document.getElementById('monthsSelect');
+    const qtyDisplay = document.getElementById('qtyDisplay');
+    const decrementBtn = document.getElementById('decrementBtn');
+    const incrementBtn = document.getElementById('incrementBtn');
+    const addToCartBtn = document.getElementById('addToCartBtn');
+    const subscriptionDetails = document.getElementById('subscriptionDetails');
+    const cityWarning = document.getElementById('cityWarning');
+    const priceBox = document.getElementById('priceBox');
+    const step5 = document.getElementById('step5');
+    const timeSlotsContainer = document.getElementById('timeSlotsContainer');
+    const timeSlotsInner = document.getElementById('timeSlotsInner');
 
-      // Local state
-      let selectedMilk = 'cow';
-      let selectedUnit = '1.5L';
-      let quantity = parseInt(qtyDisplay.textContent) || 4;
-      let selectedMonths = 1; // will be read from option label text (robust to value mismatch)
-      let lastFetchedUnitPrice = 0; // price per bottle from DB
+    let selectedMilk = 'cow';
+    let selectedUnit = '1.5L';
+    let quantity = parseInt(qtyDisplay ? qtyDisplay.textContent : '4', 10) || 4;
+    let selectedMonths = 1;
+    let lastFetchedUnitPrice = 0;
 
-      // Initialize select2
-      if (window.jQuery && $(citySelect).select2) {
-        $(citySelect).select2({
-          placeholder: "— Select Your City —",
-          allowClear: true,
-          width: '100%'
-        });
+    // ---------- helpers ----------
+    function getCart() {
+      return JSON.parse(localStorage.getItem('cartData') || '[]');
+    }
+
+    function setCart(cart) {
+      localStorage.setItem('cartData', JSON.stringify(cart));
+    }
+
+    function updateHeaderBadge() {
+      const badge = document.getElementById('cartBadge');
+      if (!badge) return;
+      const cart = getCart();
+      const count = cart.reduce((s, item) => s + (item.quantity || 0), 0);
+      badge.textContent = count;
+    }
+
+    // select2 init (city)
+    if (window.jQuery && $(citySelect).select2) {
+      $(citySelect).select2({
+        placeholder: "— Select Your City —",
+        allowClear: true,
+        width: '100%'
+      });
+    }
+
+    function readMonthsFromLabel() {
+      const opt = monthsSelect.options[monthsSelect.selectedIndex];
+      if (!opt) return 1;
+      const parsed = parseInt(opt.textContent.trim(), 10);
+      return (Number.isInteger(parsed) && parsed > 0) ? parsed : 1;
+    }
+    selectedMonths = readMonthsFromLabel();
+
+    function setQuantity(q) {
+      quantity = q;
+      if (qtyDisplay) qtyDisplay.textContent = quantity;
+      const monthlyBottles = document.getElementById('monthlyBottles');
+      if (monthlyBottles) {
+        monthlyBottles.innerText = `${quantity} Bottles per Month`;
       }
-      function addToCart(id) {
-        const card = document.querySelector(`[data-id="${id}"]`);
+    }
 
-        const item = {
-          id,
-          title: card.querySelector(".product-title").textContent,
-          price: Number(card.querySelector(".product-price").textContent.replace("AED", "")),
-          weight: card.querySelector(".product-weight").value,
-          quantity: Number(card.querySelector("input").value),
-          image: card.querySelector(".product-image").src
-        };
-
-        let existing = cart.find(c => c.id === item.id && c.weight === item.weight);
-
-        if (existing) {
-          existing.quantity += item.quantity;
-        } else {
-          cart.push(item);
-        }
-
-        saveCart();
-        renderCart();
-      }
-
-      // helper: read months from select label text (handles incorrect numeric values in 'value' attr)
-      function readMonthsFromLabel() {
-        const opt = monthsSelect.options[monthsSelect.selectedIndex];
-        if (!opt) return 1;
-        // e.g., text '1 Months' -> parseInt('1') => 1
-        const parsed = parseInt(opt.textContent.trim(), 10);
-        return (Number.isInteger(parsed) && parsed > 0) ? parsed : 1;
-      }
-
-      // Update quantity UI
-      function setQuantity(q) {
-        quantity = q;
-        qtyDisplay.textContent = quantity;
-      }
-
-      // toggle schedule visibility (existing logic)
-      function toggleSchedule() {
-        if (quantity > 0) {
-          document.getElementById('scheduleInner').style.display = 'block';
-          decrementBtn.disabled = false;
-        } else {
-          document.getElementById('scheduleInner').style.display = 'none';
-          decrementBtn.disabled = true;
-        }
-      }
-
-      // Update selects for per-day bottles
-      function updateAllSelectOptions() {
-        document.querySelectorAll('.per-day-select').forEach(select => {
-          const currentVal = parseInt(select.value || 0);
-          select.innerHTML = '';
-          for (let i = 0; i <= quantity; i++) {
-            const opt = document.createElement('option');
-            opt.value = i;
-            opt.textContent = i;
-            select.appendChild(opt);
-          }
-          select.value = Math.min(currentVal, quantity);
-        });
-      }
-
-      // redistribute bottles among selected days
-      function redistribute() {
-        const activePairs = Array.from(dayCheckboxes)
-          .filter(cb => cb.checked)
-          .map(cb => {
-            const label = cb.closest('.day-checkbox');
-            return { cb, select: label.querySelector('.per-day-select') };
-          });
-        if (activePairs.length === 0) return;
-        const numDays = activePairs.length;
-        const perDayBase = Math.floor(quantity / numDays);
-        const remainder = quantity % numDays;
-        activePairs.forEach((pair, index) => {
-          const val = perDayBase + (index < remainder ? 1 : 0);
-          pair.select.value = val;
-        });
-      }
-
-      // per-day select change handler
-      function handlePerDayChange(e) {
-        const thisSelect = e.target;
-        const thisLabel = thisSelect.closest('.day-checkbox');
-        const thisCb = thisLabel.querySelector('input[type="checkbox"]');
-        if (!thisCb.checked) return;
-        let proposed = parseInt(thisSelect.value);
-        const activePairs = Array.from(dayCheckboxes)
-          .filter(cb => cb.checked)
-          .map(cb => {
-            const label = cb.closest('.day-checkbox');
-            return { cb, select: label.querySelector('.per-day-select') };
-          })
-          .filter(pair => pair.cb !== thisCb);
-        const activeSelects = activePairs.map(pair => pair.select);
-        let otherSum = 0;
-        activeSelects.forEach(s => otherSum += parseInt(s.value || 0));
-        const maxForThis = quantity - otherSum;
-        let actual = Math.max(0, Math.min(proposed, maxForThis));
-        thisSelect.value = actual;
-        let remaining = quantity - actual;
-        if (activeSelects.length > 0) {
-          const perOther = Math.floor(remaining / activeSelects.length);
-          const rem = remaining % activeSelects.length;
-          activeSelects.forEach((s, i) => {
-            s.value = perOther + (i < rem ? 1 : 0);
-          });
-        } else {
-          // single day selected, adjust quantity
-          quantity = actual;
-          qtyDisplay.textContent = quantity;
-          updateAllSelectOptions();
-          fetchAndUpdatePrice(); // price depends on quantity for monthly total
-          updateSummary();
-        }
-        updateSummary();
-      }
-
-      // quantity buttons
+    if (decrementBtn) {
       decrementBtn.addEventListener('click', () => {
-        // keep your original minimum of 4 if you want; original code prevented decrement below 4
-        if (quantity > 1) { // allow reducing to 1 for more flexibility
+        if (quantity > 1) {
           setQuantity(quantity - 1);
-          updateAllSelectOptions();
-          redistribute();
           fetchAndUpdatePrice();
-          toggleSchedule();
           validateForm();
         }
       });
+    }
 
+    if (incrementBtn) {
       incrementBtn.addEventListener('click', () => {
         if (quantity < 100) {
           setQuantity(quantity + 1);
-          updateAllSelectOptions();
-          redistribute();
           fetchAndUpdatePrice();
-          toggleSchedule();
           validateForm();
         }
       });
+    }
 
-      // day checkboxes toggle behavior
-      dayCheckboxes.forEach(cb => {
-        cb.addEventListener('change', () => {
-          const label = cb.closest('.day-checkbox');
-          const select = label.querySelector('.per-day-select');
-          const bottlesText = label.querySelector('.bottles-text');
-          const timeOptions = label.querySelector('.time-options-per-day');
-          if (cb.checked) {
-            if (select) select.style.display = 'inline-block';
-            if (bottlesText) bottlesText.style.display = 'inline';
-            if (timeOptions) timeOptions.style.display = 'block';
-            updateAllSelectOptions();
-          } else {
-            if (select) {
-              select.style.display = 'none';
-              select.value = 0;
-            }
-            if (bottlesText) bottlesText.style.display = 'none';
-            if (timeOptions) timeOptions.style.display = 'none';
-          }
-
-          redistribute();
-          validateForm();
-        });
-      });
-
-      // attach per-day select change listeners (some selects may not yet exist; attach to current)
-      document.querySelectorAll('.per-day-select').forEach(select => {
-        select.addEventListener('change', handlePerDayChange);
-      });
-
-      // Milk option click (handles the label with input inside)
-      milkOptions.forEach(option => {
-        option.addEventListener('click', function () {
-          milkOptions.forEach(opt => opt.classList.remove('selected'));
-          this.classList.add('selected');
-          const input = this.querySelector('input[type="radio"]');
-          if (input) selectedMilk = input.value;
-          fetchAndUpdatePrice();
-          updateSummary();
-        });
-      });
-
-      // Unit option click
-      unitOptions.forEach(option => {
-        option.addEventListener('click', function () {
-          unitOptions.forEach(opt => opt.classList.remove('selected'));
-          this.classList.add('selected');
-          const input = this.querySelector('input[type="radio"]');
-          if (input) selectedUnit = input.value;
-          fetchAndUpdatePrice();
-          updateSummary();
-        });
-      });
-
-      // months select change
-      monthsSelect.addEventListener('change', function () {
-        selectedMonths = readMonthsFromLabel();
-        fetchAndUpdatePrice();
-        validateForm();
-      });
-
-      // city select change (select2 or normal select)
-      // handle both native change and select2 change
-      function onCityChange() {
-        // citySelect.value will be "" if not selected
+    // Milk selection
+    milkOptions.forEach(option => {
+      option.addEventListener('click', function () {
+        milkOptions.forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        const input = this.querySelector('input[type="radio"]');
+        if (input) selectedMilk = input.value;
         fetchAndUpdatePrice();
         updateSummary();
-      }
-      citySelect.addEventListener('change', onCityChange);
-      if (window.jQuery && $(citySelect).data('select2')) {
-        // select2 triggers 'change' already; redundancy ok
-        $(citySelect).on('change', onCityChange);
-      }
-
-      // Read months initially
-      selectedMonths = readMonthsFromLabel();
-
-      // Build URL helper (encode params)
-      function buildPriceUrl(city, milk, unit) {
-        const params = new URLSearchParams();
-        params.append('city', city);
-        params.append('milk_type', milk);
-        params.append('unit', unit);
-        return '/get-price?' + params.toString();
-      }
-
-      // Fetch per-bottle price from server and update total
-      function fetchAndUpdatePrice() {
-        const city = citySelect.value;
-        if (!city || !selectedMilk || !selectedUnit) {
-          // hide price
-          priceBox.style.display = 'none';
-          lastFetchedUnitPrice = 0;
-          return;
-        }
-
-        const url = buildPriceUrl(city, selectedMilk, selectedUnit);
-
-        // show loading state
-        priceBox.style.display = 'block';
-        priceBox.textContent = 'Fetching price...';
-
-        fetch(url, {
-          credentials: 'same-origin',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-          .then(res => res.json())
-          .then(data => {
-            if (data && data.success && typeof data.price !== 'undefined') {
-              lastFetchedUnitPrice = Number(data.price) || 0;
-              // compute total: per-bottle * quantity * months
-              const total = (lastFetchedUnitPrice * quantity * selectedMonths);
-              priceBox.innerHTML = `Your Subscription Amount: AED ${total}`;
-            } else {
-              lastFetchedUnitPrice = 0;
-              priceBox.innerHTML = data && data.message ? `Price not found` : 'Price not found';
-            }
-            validateForm();
-          })
-          .catch(err => {
-            console.error('Price fetch error:', err);
-            lastFetchedUnitPrice = 0;
-            priceBox.innerHTML = 'Error fetching price';
-            validateForm();
-          });
-      }
-
-      // Update summary UI (enable/disable sections)
-      function updateSummary() {
-        const city = citySelect.value;
-
-        if (!city) {
-          cityWarning.style.display = 'block';
-          subscriptionDetails.style.display = 'none';
-          priceBox.style.display = 'none';
-          deliveryStep.style.display = 'none';
-          addToCartBtn.disabled = true;
-          return;
-        }
-
-        cityWarning.style.display = 'none';
-        subscriptionDetails.style.display = 'block';
-        deliveryStep.style.display = 'block';
-        priceBox.style.display = 'block';
-        // Update subscriptionDetails text if you have elements to update (subTitle, bottle size, etc.)
-        const milkItem = document.querySelector('.milk-option.selected')?.querySelector('input')?.value || selectedMilk;
-        const bottleSize = selectedUnit || document.querySelector('.unit-option.selected')?.querySelector('input')?.value || '1.5L';
-        document.getElementById('subTitle').innerText = `Custom ${(milkItem.charAt(0).toUpperCase() + milkItem.slice(1))} Milk Subscription`;
-        document.getElementById('bottleSizeSpan').innerText = bottleSize;
-        document.getElementById('monthlyBottles').innerText = `${quantity} Bottles per Month`;
-      }
-
-      // Form validation enabling Add to Cart
-      function validateForm() {
-        const city = citySelect.value;
-        if (!city) {
-          addToCartBtn.disabled = true;
-          scheduleError.style.display = 'none';
-          return;
-        }
-
-        // schedule validation
-        const selectedCount = Array.from(dayCheckboxes).filter(cb => cb.checked).length;
-        let isValid = true;
-
-        if (quantity < 1) {
-          scheduleError.style.display = 'block';
-          scheduleError.textContent = 'Please select at least 1 bottle per month.';
-          isValid = false;
-        } else if (selectedCount < 1) {
-          scheduleError.style.display = 'block';
-          scheduleError.textContent = 'Please select at least one delivery day.';
-          isValid = false;
-        } else {
-          // ensure a time is chosen for each selected day
-          let allTimesSelected = true;
-          Array.from(dayCheckboxes).forEach(cb => {
-            if (cb.checked) {
-              const label = cb.closest('.day-checkbox');
-              const dayName = cb.value;
-              const timeRadios = label.querySelectorAll(`input[name="time-${dayName}"]`);
-              const selectedTime = Array.from(timeRadios).some(r => r.checked);
-              if (!selectedTime) allTimesSelected = false;
-            }
-          });
-          if (!allTimesSelected) {
-            scheduleError.style.display = 'block';
-            scheduleError.textContent = 'Please select a time slot for each delivery day.';
-            isValid = false;
-          } else {
-            scheduleError.style.display = 'none';
-          }
-        }
-
-        // price must be fetched and > 0
-        if (!(lastFetchedUnitPrice > 0)) {
-          isValid = false;
-        }
-
-        addToCartBtn.disabled = !isValid;
-      }
-
-      // initial setup
-      updateAllSelectOptions();
-      // ensure Saturday/Monday appear selected as in your original HTML
-      // show sat elements if sat checkbox exists
-      const saturdayCb = Array.from(dayCheckboxes).find(cb => cb.value === 'Saturday');
-      if (saturdayCb) {
-        saturdayCb.checked = true;
-        const satLabel = saturdayCb.closest('.day-checkbox');
-        const satSelect = satLabel.querySelector('.per-day-select');
-        const satBottlesText = satLabel.querySelector('.bottles-text');
-        const satTimeOptions = satLabel.querySelector('.time-options-per-day');
-        if (satSelect) satSelect.style.display = 'inline-block';
-        if (satBottlesText) satBottlesText.style.display = 'inline';
-        if (satTimeOptions) satTimeOptions.style.display = 'block';
-      }
-      redistribute();
-      toggleSchedule();
-      updateSummary();
-      fetchAndUpdatePrice();
-      validateForm();
-
-      // Add to Cart handler
-      addToCartBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (addToCartBtn.disabled) return;
-
-        // Prepare data for adding to cart
-        const city = citySelect.value;
-        const milk = selectedMilk;
-        const unit = selectedUnit;
-        const months = readMonthsFromLabel();
-        const perBottlePrice = lastFetchedUnitPrice;
-        const totalAmount = (perBottlePrice * quantity * months);
-
-        // Collect schedule details
-        const schedule = {};
-        Array.from(dayCheckboxes).forEach(cb => {
-          if (cb.checked) {
-            const dayName = cb.value;
-            const label = cb.closest('.day-checkbox');
-            const bottles = parseInt(label.querySelector('.per-day-select').value || 0, 10);
-            const timeRadios = label.querySelectorAll(`input[name="time-${dayName}"]`);
-            const selectedTime = Array.from(timeRadios).find(r => r.checked)?.value || '';
-            schedule[dayName] = { bottles, time: selectedTime };
-          }
-        });
-
-        // TODO: send to backend / add to cart endpoint - placeholder below
-        console.log('Add to cart payload:', {
-          city, milk, unit, quantity, months, perBottlePrice, totalAmount, schedule
-        });
-
-        // Replace the alert below with actual AJAX POST to your cart API if desired
-        alert(`Added to cart:
-City: ${city}
-Milk: ${milk}
-Unit: ${unit}
-Quantity (per month): ${quantity}
-Months: ${months}
-Total: AED ${totalAmount}`);
-
-        // Example: To POST to server (uncomment and adapt)
-        /*
-        fetch('/cart/add-subscription', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-          },
-          body: JSON.stringify({
-            city, milk, unit, quantity, months, perBottlePrice, totalAmount, schedule
-          })
-        }).then(res => res.json()).then(resp => {
-          // handle success / redirect to checkout
-        });
-        */
       });
     });
-    function updateTimeOptionsForCity(selectedCity) {
-      const timeData = timeOptionsByCity[selectedCity] || [];
-      dayCheckboxes.forEach(cb => {
-        const label = cb.closest('.day-checkbox');
-        const container = label.querySelector('.time-options-per-day');
-        if (!container) return;
-        container.innerHTML = ''; // Clear old options
 
-        // Build new time radio buttons
-        timeData.forEach((time, index) => {
-          const radioId = `time-${cb.value}-${index}`;
-          const labelEl = document.createElement('label');
-          labelEl.className = 'time-radio';
-          labelEl.style = 'display: flex; align-items: center; gap: 0.5rem; cursor: pointer;';
-
-          const inputEl = document.createElement('input');
-          inputEl.type = 'radio';
-          inputEl.name = `time-${cb.value}`;
-          inputEl.value = time.value;
-
-          const spanEl = document.createElement('span');
-          spanEl.textContent = time.label;
-
-          labelEl.appendChild(inputEl);
-          labelEl.appendChild(spanEl);
-          container.appendChild(labelEl);
-        });
+    // Unit selection
+    unitOptions.forEach(option => {
+      option.addEventListener('click', function () {
+        unitOptions.forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        const input = this.querySelector('input[type="radio"]');
+        if (input) selectedUnit = input.value;
+        fetchAndUpdatePrice();
+        updateSummary();
       });
-    }
+    });
 
-    // ⚡ Hook into your existing city change event
-    function onCityChange() {
-      const city = citySelect.value;
-      updateTimeOptionsForCity(city); // ✅ dynamically update time slots
+    // Months selection
+    monthsSelect.addEventListener('change', function () {
+      selectedMonths = readMonthsFromLabel();
       fetchAndUpdatePrice();
-      updateSummary();
+      validateForm();
+    });
+
+    function buildPriceUrl(city, milk, unit) {
+      const params = new URLSearchParams();
+      params.append('city', city);
+      params.append('milk_type', milk);
+      params.append('unit', unit);
+      return '/get-price?' + params.toString();
     }
 
-    citySelect.addEventListener('change', onCityChange);
-    if (window.jQuery && $(citySelect).data('select2')) {
-      $(citySelect).on('change', onCityChange);
+    function fetchAndUpdatePrice() {
+      const city = citySelect.value;
+      if (!city || !selectedMilk || !selectedUnit) {
+        priceBox.style.display = 'none';
+        lastFetchedUnitPrice = 0;
+        validateForm();
+        return;
+      }
+
+      const url = buildPriceUrl(city, selectedMilk, selectedUnit);
+      priceBox.style.display = 'block';
+      priceBox.textContent = 'Fetching price...';
+
+      fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.success && typeof data.price !== 'undefined') {
+            lastFetchedUnitPrice = Number(data.price) || 0;
+            const total = lastFetchedUnitPrice * quantity * selectedMonths;
+            priceBox.textContent = `Your Subscription Amount: AED ${total}`;
+          } else {
+            lastFetchedUnitPrice = 0;
+            priceBox.textContent = 'Price not found';
+          }
+          validateForm();
+        })
+        .catch(err => {
+          console.error('Price fetch error:', err);
+          lastFetchedUnitPrice = 0;
+          priceBox.textContent = 'Error fetching price';
+          validateForm();
+        });
     }
 
+    function updateSummary() {
+      const city = citySelect.value;
 
-    document.addEventListener('DOMContentLoaded', function () {
-      // Handle Select2 city dropdown
-      $(document).on('select2:select', '#citySelect', function (e) {
-        const city = this.value;
-        console.log('Selected city:', city);
+      if (!city) {
+        cityWarning.style.display = 'block';
+        subscriptionDetails.style.display = 'none';
+        priceBox.style.display = 'none';
+        addToCartBtn.disabled = true;
+        return;
+      }
 
-        if (!city) return;
+      cityWarning.style.display = 'none';
+      subscriptionDetails.style.display = 'block';
 
-        // Fetch slots dynamically
-        fetch(`/get-city-slots/${city}`)
-          .then(res => res.json())
-          .then(data => {
-            console.log('Slots fetched:', data);
-            updateTimeSlotOptions(data);
-          })
-          .catch(err => console.error('Error fetching slots:', err));
-      });
+      const milkItem = document.querySelector('.milk-option.selected input')?.value || selectedMilk;
+      const bottleSize = selectedUnit ||
+        document.querySelector('.unit-option.selected input')?.value || '1.5L';
 
-      // Function to update time slot radio buttons for each day
-      function updateTimeSlotOptions(timeSlots) {
-        const allDays = document.querySelectorAll('.time-options-per-day');
-        allDays.forEach(container => {
-          container.innerHTML = ''; // Clear old slots
+      document.getElementById('subTitle').innerText =
+        `Custom ${milkItem.charAt(0).toUpperCase() + milkItem.slice(1)} Milk Subscription`;
 
-          if (!timeSlots || timeSlots.length === 0) {
-            container.innerHTML = '<p style="color:#999;">No slots available for this city</p>';
+      document.getElementById('bottleSizeSpan').innerText = bottleSize;
+      document.getElementById('monthlyBottles').innerText = `${quantity} Bottles per Month`;
+    }
+
+    function validateForm() {
+      const city = citySelect.value;
+      let isValid = true;
+
+      if (!city) isValid = false;
+      if (quantity < 1) isValid = false;
+      if (!(lastFetchedUnitPrice > 0)) isValid = false;
+
+      if (timeSlotsContainer && timeSlotsContainer.style.display !== 'none') {
+        const timeInput = document.querySelector('input[name="deliveryTime"]:checked');
+        if (!timeInput) isValid = false;
+      }
+
+      addToCartBtn.disabled = !isValid;
+    }
+
+    function loadCitySlots(city) {
+      if (!city || !timeSlotsContainer || !timeSlotsInner) return;
+
+      fetch(`/get-city-slots/${city}`)
+        .then(res => res.json())
+        .then(timeSlots => {
+          timeSlotsInner.innerHTML = '';
+          if (!timeSlots || !timeSlots.length) {
+            timeSlotsContainer.style.display = 'none';
             return;
           }
-
-          const dayName = container.closest('.day-checkbox').querySelector('.day-name').textContent;
+          timeSlotsContainer.style.display = 'block';
 
           timeSlots.forEach((slot, index) => {
             const label = document.createElement('label');
             label.classList.add('time-radio');
-            label.style.cssText = 'display:flex; align-items:center; gap:0.5rem; cursor:pointer; margin-bottom:4px;';
+            label.style.cssText =
+              'display:flex; align-items:center; gap:0.5rem; cursor:pointer; margin-bottom:4px;';
 
             label.innerHTML = `
-          <input type="radio" name="time-${dayName}" value="${slot.id}" ${index === 0 ? 'checked' : ''}>
-          <span>${slot.time}</span>
-        `;
-            container.appendChild(label);
+              <input type="radio" name="deliveryTime" value="${slot.id}" ${index === 0 ? 'checked' : ''}>
+              <span>${slot.time}</span>
+            `;
+            timeSlotsInner.appendChild(label);
+          });
+
+          validateForm();
+        })
+        .catch(err => {
+          console.error('Error fetching slots:', err);
+          timeSlotsContainer.style.display = 'none';
+        });
+    }
+
+    function onCityChanged() {
+      updateSummary();
+      fetchAndUpdatePrice();
+      validateForm();
+
+      if (citySelect.value) {
+        if (step5) step5.style.display = 'block';
+        loadCitySlots(citySelect.value);
+      } else {
+        if (step5) step5.style.display = 'none';
+      }
+    }
+
+    citySelect.addEventListener('change', onCityChanged);
+
+    if (window.jQuery && $(citySelect).data && $(citySelect).data('select2')) {
+      $(citySelect).on('change', onCityChanged);
+    }
+
+    updateSummary();
+    fetchAndUpdatePrice();
+    validateForm();
+    updateHeaderBadge();
+
+    // ---------------- ADD TO CART (LOCALSTORAGE) ----------------
+    addToCartBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+
+      const selectedDatesInput = document.getElementById('selectedDatesInput');
+      let selectedDates = [];
+
+      if (selectedDatesInput && selectedDatesInput.value) {
+        try {
+          selectedDates = JSON.parse(selectedDatesInput.value);
+        } catch (err) {
+          console.warn('Could not parse selected dates:', err);
+        }
+      }
+
+      if (step5 && step5.style.display !== 'none' && selectedDates.length === 0) {
+        alert('Please select at least one delivery date.');
+        return;
+      }
+
+      const timeInput = document.querySelector('input[name="deliveryTime"]:checked');
+      const city = citySelect.value;
+
+      // total amount from current values
+      const totalAmount = lastFetchedUnitPrice * quantity * selectedMonths;
+
+      // build one subscription cart item (same shape as normal cart)
+      const cartItem = {
+        id: 'sub_' + Date.now(),              // unique id
+        title: `Custom ${selectedMilk.charAt(0).toUpperCase() + selectedMilk.slice(1)} Milk Subscription`,
+        price: totalAmount,
+        image: `/Assets/filteration_images/${selectedMilk}_filteration.png`,
+        weight: selectedUnit,
+        quantity: 1,
+        type: 'subscription',
+        city: city,
+        milk: selectedMilk,
+        unit: selectedUnit,
+        months: selectedMonths,
+        dates: selectedDates,
+        time_slot_id: timeInput ? timeInput.value : null
+      };
+
+      const cart = getCart();
+      cart.push(cartItem);
+      setCart(cart);
+      updateHeaderBadge();
+
+      // go to cart page
+      window.location.href = "/cart";
+    });
+
+  });
+</script>
+
+  <!-- CALENDAR LOGIC (FullCalendar + weekday auto-select + qty limit) -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const calendarEl = document.getElementById("calendar");
+      const selectedDatesInput = document.getElementById("selectedDatesInput");
+      const qtyDisplay = document.getElementById("qtyDisplay");
+
+      if (!calendarEl || !selectedDatesInput || !qtyDisplay) {
+        console.warn("Calendar: elements not found, skipping.");
+        return;
+      }
+
+      let selectedDates = [];
+
+      function getMaxDates() {
+        return Math.max(1, parseInt(qtyDisplay.textContent || "4", 10));
+      }
+
+      // Initialize FullCalendar
+      const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: "dayGridMonth",
+        selectable: true,
+        height: 450,
+        dateClick(info) {
+          const max = getMaxDates();
+          const date = info.dateStr;
+
+          if (selectedDates.includes(date)) {
+            selectedDates = selectedDates.filter(d => d !== date);
+          } else {
+            if (selectedDates.length >= max) {
+              alert("You can select up to " + max + " dates.");
+              return;
+            }
+            selectedDates.push(date);
+          }
+          renderDates();
+        }
+      });
+
+      calendar.render();
+
+      function renderDates() {
+        calendar.removeAllEvents();
+        selectedDates.forEach(d => {
+          calendar.addEvent({
+            title: "Delivery",
+            start: d,
+            allDay: true,
+            backgroundColor: "#62451c",
+            borderColor: "#62451c",
+            textColor: "white"
           });
         });
+
+        selectedDatesInput.value = JSON.stringify(selectedDates);
       }
 
-      // Auto-load if city preselected
-      const preCity = $('#citySelect').val();
-      if (preCity) {
-        fetch(`/get-city-slots/${preCity}`)
-          .then(res => res.json())
-          .then(data => updateTimeSlotOptions(data));
-      }
+      // Auto-select next 4 weeks when selecting weekday
+      document.querySelectorAll("input[name='calendarWeekday']").forEach(r => {
+        r.addEventListener("change", function () {
+          const weekday = parseInt(this.value, 10);
+          const max = getMaxDates();
+          const count = Math.min(4, max);
+
+          selectedDates = [];
+
+          const today = new Date();
+          let first = new Date();
+
+          // find next matching weekday
+          const diff = (weekday - today.getDay() + 7) % 7;
+          first.setDate(today.getDate() + diff);
+
+          for (let i = 0; i < count; i++) {
+            const d = new Date(first);
+            d.setDate(first.getDate() + i * 7);
+            selectedDates.push(d.toISOString().split("T")[0]);
+          }
+
+          renderDates();
+        });
+      });
+
+      // When bottle count changes → limit selected dates if needed
+      const observer = new MutationObserver(() => {
+        const max = getMaxDates();
+        if (selectedDates.length > max) {
+          selectedDates = selectedDates.slice(0, max);
+          renderDates();
+        }
+      });
+
+      observer.observe(qtyDisplay, { childList: true });
     });
   </script>
-
-
 
 </body>
 
